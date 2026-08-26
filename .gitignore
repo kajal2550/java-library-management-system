@@ -1,0 +1,22 @@
+# Build targets
+target/
+*.jar
+*.war
+*.ear
+*.zip
+
+# Embedded Maven binaries
+apache-maven-3.9.6/
+.maven/
+
+# IDE / Editor settings
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS junk
+Thumbs.db
+.DS_Store

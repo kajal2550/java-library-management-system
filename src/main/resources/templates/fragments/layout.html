@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+    <!-- Sidebar Fragment -->
+    <aside th:fragment="sidebar(activePage)" class="sidebar">
+        <div>
+            <div class="brand">
+                <div class="brand-logo">📚</div>
+                <div class="brand-name">Lumina Libs</div>
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item" th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
+                    <a href="/">
+                        <span>📊</span> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item" th:classappend="${activePage == 'books' ? 'active' : ''}">
+                    <a href="/books">
+                        <span>📖</span> Book Catalog
+                    </a>
+                </li>
+                <li class="nav-item" th:classappend="${activePage == 'members' ? 'active' : ''}">
+                    <a href="/members">
+                        <span>👥</span> Members Directory
+                    </a>
+                </li>
+                <li class="nav-item" th:classappend="${activePage == 'loans' ? 'active' : ''}">
+                    <a href="/loans">
+                        <span>🔄</span> Loans & Borrowing
+                    </a>
+                </li>
+                <li class="nav-item" th:classappend="${activePage == 'reservations' ? 'active' : ''}">
+                    <a href="/reservations">
+                        <span>📌</span> Reservations Hold
+                    </a>
+                </li>
+                <li class="nav-item" th:classappend="${activePage == 'fines' ? 'active' : ''}">
+                    <a href="/fines">
+                        <span>💳</span> Fine Payments
+                    </a>
+                </li>
+                <li class="nav-item" th:classappend="${activePage == 'audit-logs' ? 'active' : ''}">
+                    <a href="/audit-logs">
+                        <span>📋</span> Audit Logs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/h2-console" target="_blank">
+                        <span>🗄️</span> H2 DB Console
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">AD</div>
+                <div class="user-info">
+                    <h4>Administrator</h4>
+                    <p>admin@lumina.lib</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+</body>
+</html>

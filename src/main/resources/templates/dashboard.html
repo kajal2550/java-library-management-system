@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System - Enterprise Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar(${activePage})}"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="page-title">
+                    <h1>Enterprise Dashboard</h1>
+                    <p>Welcome back, Administrator! Here is the live status across all library operations.</p>
+                </div>
+                <div class="header-actions">
+                    <a href="/reports/books/csv" class="btn btn-secondary">📥 Export Books CSV</a>
+                    <a href="/reports/loans/csv" class="btn btn-secondary">📥 Export Loans CSV</a>
+                    <a href="/loans" class="btn btn-primary">+ Issue Book</a>
+                </div>
+            </header>
+
+            <!-- Metrics Cards Grid -->
+            <section class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                <div class="stat-card">
+                    <div class="stat-icon teal">📚</div>
+                    <div class="stat-info">
+                        <div class="stat-value" th:text="${totalBooks}">0</div>
+                        <div class="stat-label">Total Books Cataloged</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon emerald">✅</div>
+                    <div class="stat-info">
+                        <div class="stat-value" th:text="${availableBooks}">0</div>
+                        <div class="stat-label">Available Copies</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">👥</div>
+                    <div class="stat-info">
+                        <div class="stat-value" th:text="${totalMembers}">0</div>
+                        <div class="stat-label">Active Members</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon amber">⚠️</div>
+                    <div class="stat-info">
+                        <div class="stat-value" th:text="${overdueLoans}">0</div>
+                        <div class="stat-label">Overdue Loans</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon teal">📌</div>
+                    <div class="stat-info">
+                        <div class="stat-value" th:text="${pendingReservations}">0</div>
+                        <div class="stat-label">Pending Holds</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon emerald">💵</div>
+                    <div class="stat-info">
+                        <div class="stat-value" th:text="${'$' + #numbers.formatDecimal(totalFinesCollected, 1, 2)}">$0.00</div>
+                        <div class="stat-label">Fines Revenue Collected</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grid Layout for Tables & Streams -->
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+                <!-- Recent Borrowings Table -->
+                <section class="card-table-wrapper">
+                    <div class="table-header">
+                        <h3>Recent Circulation Activity</h3>
+                        <a href="/loans" class="btn btn-secondary btn-sm">View All Loans →</a>
+                    </div>
+
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Book Title</th>
+                                <th>Member</th>
+                                <th>Issue Date</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="loan : ${recentLoans}">
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                        <img th:if="${loan.book.coverUrl != null}" th:src="${loan.book.coverUrl}" class="book-thumb" alt="Cover"/>
+                                        <div>
+                                            <strong th:text="${loan.book.title}">Book Title</strong><br/>
+                                            <small style="color: var(--text-muted);" th:text="${loan.book.author}">Author</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td th:text="${loan.member.fullName}">Member Name</td>
+                                <td th:text="${#temporals.format(loan.issueDate, 'dd MMM yyyy')}">Date</td>
+                                <td th:text="${#temporals.format(loan.dueDate, 'dd MMM yyyy')}">Date</td>
+                                <td>
+                                    <span th:if="${loan.status.name() == 'ISSUED'}" class="badge badge-info">Borrowed</span>
+                                    <span th:if="${loan.status.name() == 'RETURNED'}" class="badge badge-success">Returned</span>
+                                    <span th:if="${loan.status.name() == 'OVERDUE'}" class="badge badge-danger">Overdue</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(recentLoans)}">
+                                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">No borrowing records found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Audit Log Activity Stream -->
+                <section class="card-table-wrapper">
+                    <div class="table-header">
+                        <h3>Live Audit Stream</h3>
+                        <a href="/audit-logs" class="btn btn-secondary btn-sm">All Logs →</a>
+                    </div>
+
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.85rem;">
+                        <li th:each="log : ${auditLogs}" style="border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.75rem;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted);">
+                                <span th:text="${log.action}" class="badge badge-info" style="font-size: 0.7rem; padding: 0.15rem 0.4rem;">ACTION</span>
+                                <span th:text="${#temporals.format(log.timestamp, 'HH:mm:ss')}">Time</span>
+                            </div>
+                            <p style="font-size: 0.82rem; margin-top: 0.35rem; color: var(--text-secondary);" th:text="${log.description}">Log detail</p>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

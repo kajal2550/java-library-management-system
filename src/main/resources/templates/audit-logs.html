@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System - Security & Audit Logs</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="app-container">
+        <div th:replace="~{fragments/layout :: sidebar(${activePage})}"></div>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="page-title">
+                    <h1>Security & Audit Activity Trail</h1>
+                    <p>Real-time activity logs tracking administrative events, circulation actions, and security operations.</p>
+                </div>
+            </header>
+
+            <section class="card-table-wrapper">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Action Type</th>
+                            <th>Description</th>
+                            <th>Executed By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="log : ${logs}">
+                            <td th:text="${#temporals.format(log.timestamp, 'dd MMM yyyy HH:mm:ss')}">Timestamp</td>
+                            <td>
+                                <span class="badge badge-info" th:text="${log.action}">BOOK_ADDED</span>
+                            </td>
+                            <td th:text="${log.description}">Action details description</td>
+                            <td th:text="${log.performedBy}">Admin</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(logs)}">
+                            <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 2rem;">No system log events recorded.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>
